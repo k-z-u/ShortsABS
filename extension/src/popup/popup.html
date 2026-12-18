@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>ShortsABS</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body data-level="calm">
+    <header class="head">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="" width="22" height="22" />
+        <span>Shorts<b>ABS</b></span>
+      </div>
+      <div class="chip"><i></i><span id="levelEn">CALM</span><em id="levelJa">凪</em></div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow"><span id="eyebrow">残り — 5H WINDOW</span><b id="ratio">READY</b></div>
+      <div class="num"><span id="big" class="big">50</span><span id="of" class="of">/50<small>本</small></span></div>
+      <p id="sub" class="sub"></p>
+      <div id="cells" class="cells"></div>
+    </section>
+
+    <section id="wins" class="wins"></section>
+
+    <section class="pace">
+      <div><div class="kv-k">PACE</div><div id="pace" class="kv-v">—</div></div>
+      <div><div class="kv-k">FORECAST</div><div id="eta" class="kv-v">—</div></div>
+    </section>
+
+    <section class="rules">
+      <div class="kv-k">RULES</div>
+      <ol>
+        <li>最初の1本を見た時点から時間枠を開始</li>
+        <li><b>5時間で50本</b>・<b>24時間で150本</b>まで</li>
+        <li>上限後に新しい Shorts を開くと演出が入り、YouTube トップへ戻る</li>
+        <li>解除・延長・リセットの手段なし</li>
+      </ol>
+    </section>
+
+    <footer class="foot"><span id="seals">封鎖 0 回</span><span>v1.0.0</span></footer>
+
+    <script src="../shared/config.js"></script>
+    <script src="../shared/quota.js"></script>
+    <script src="../content/ui.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

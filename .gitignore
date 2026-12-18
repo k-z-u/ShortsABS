@@ -1,0 +1,11 @@
+.DS_Store
+.claude/
+/dist/
+
+# 動画・KV・スライドなど発表用の素材（大きいのでリポジトリには入れない）
+/*.mp4
+/promo/
+/promo3d/
+/introducing/
+/kv/
+/presentation/

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShortsABS — dev harness</title>
+    <style>
+      :root { color-scheme: light; --yt-bg: #ffffff; --yt-ink: #0f0f0f; --yt-soft: #f2f2f2; }
+      html[data-theme="dark"] { color-scheme: dark; --yt-bg: #0f0f0f; --yt-ink: #f1f1f1; --yt-soft: #272727; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--yt-bg); color: var(--yt-ink); font-family: Roboto, Arial, sans-serif; overflow: hidden; }
+      #masthead { position: fixed; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--yt-bg); z-index: 5; }
+      .logo { font-weight: 700; letter-spacing: -0.02em; font-size: 18px; display: flex; align-items: center; gap: 6px; }
+      .logo i { width: 28px; height: 20px; border-radius: 6px; background: #ff0033; display: inline-block; }
+      .search { margin: 0 auto; width: min(520px, 50vw); height: 40px; border-radius: 40px; border: 1px solid #ccc4; background: var(--yt-soft); }
+      #guide { position: fixed; left: 0; top: 56px; bottom: 0; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 12px; font-size: 10px; opacity: 0.8; }
+      #guide b { width: 24px; height: 24px; border-radius: 6px; background: var(--yt-soft); display: block; margin: 0 auto 6px; }
+      ytd-shorts { position: fixed; left: 72px; top: 56px; right: 0; bottom: 0; display: block; }
+      #shorts-container { position: absolute; inset: 0 96px 0 0; display: flex; justify-content: center; padding-top: 8px; }
+      ytd-reel-video-renderer { position: relative; display: flex; height: calc(100% - 32px); aspect-ratio: 9 / 16; }
+      #shorts-player { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+      #shorts-player video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .meta { position: absolute; left: 16px; right: 16px; bottom: 18px; color: #fff; font-size: 14px; text-shadow: 0 1px 2px #000a; }
+      .meta b { display: block; margin-bottom: 6px; }
+      reel-action-bar-view-model { position: absolute; left: calc(100% + 12px); bottom: 0; width: 48px; display: flex; flex-direction: column; gap: 16px; align-items: center; font-size: 12px; }
+      reel-action-bar-view-model span { width: 48px; height: 48px; border-radius: 50%; background: var(--yt-soft); display: block; }
+      reel-action-bar-view-model div { text-align: center; }
+      .navigation-container { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+      .navigation-container button { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--yt-soft); color: var(--yt-ink); font-size: 20px; cursor: pointer; }
+      #home { position: fixed; inset: 56px 0 0 72px; display: none; padding: 40px; }
+      #home h1 { font-size: 22px; margin: 0 0 18px; }
+      #home .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+      #home .grid i { display: block; aspect-ratio: 16/9; border-radius: 12px; background: var(--yt-soft); }
+      #home a { display: inline-block; margin-bottom: 24px; padding: 10px 16px; border-radius: 20px; background: var(--yt-ink); color: var(--yt-bg); text-decoration: none; font-weight: 600; }
+      body.is-home ytd-shorts { display: none; }
+      body.is-home #home { display: block; }
+      #dev { position: fixed; left: 80px; bottom: 10px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 46vw; padding: 8px 10px; border-radius: 10px; background: #111c; color: #ddd; font: 11px/1.2 ui-monospace, Menlo, monospace; }
+      #dev strong { width: 100%; color: #f5c400; letter-spacing: 0.08em; }
+      #dev button { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid #555; background: #222; color: #eee; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div id="masthead">
+      <div class="logo"><i></i>YouTube <small style="opacity: 0.5; font-weight: 400">mock</small></div>
+      <div class="search"></div>
+    </div>
+    <nav id="guide"><div><b></b>ホーム</div><div><b></b>ショート</div><div><b></b>登録チャンネル</div></nav>
+
+    <ytd-shorts>
+      <div id="shorts-container">
+        <ytd-reel-video-renderer id="reel-video-renderer">
+          <div id="shorts-player">
+            <video id="video" muted playsinline loop autoplay></video>
+            <div class="meta"><b id="title">@mock-channel</b><span id="caption"></span></div>
+          </div>
+          <reel-action-bar-view-model>
+            <div><span></span>1.2万</div>
+            <div><span></span>380</div>
+            <div><span></span>共有</div>
+            <div><span></span>リミックス</div>
+          </reel-action-bar-view-model>
+        </ytd-reel-video-renderer>
+      </div>
+      <div class="navigation-container">
+        <button id="up" title="前へ">▲</button>
+        <button id="down" title="次へ">▼</button>
+      </div>
+    </ytd-shorts>
+
+    <section id="home">
+      <h1>ホーム（YouTube トップの代わり）</h1>
+      <a href="/shorts/">Shorts を開く</a>
+      <div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <div id="dev">
+      <strong>DEV HARNESS — モック環境。拡張機能の実データには影響しません</strong>
+      <span>seed:</span>
+      <button data-seed="0">0</button>
+      <button data-seed="30">30</button>
+      <button data-seed="44">44</button>
+      <button data-seed="49">49</button>
+      <button data-seed="50">50</button>
+      <button data-seed24="149">24H 149</button>
+      <span>fx:</span>
+      <button data-fx="clown">clown</button>
+      <button data-fx="factory">factory</button>
+      <button data-fx="broadcast">broadcast</button>
+      <button id="theme">theme</button>
+    </div>
+
+    <script src="/dev/chrome-shim.js"></script>
+    <script src="/extension/src/shared/config.js"></script>
+    <script src="/extension/src/shared/quota.js"></script>
+    <script src="/extension/src/shared/engine.js"></script>
+    <script src="/extension/src/content/ui.js"></script>
+    <script src="/extension/src/content/sfx.js"></script>
+    <script src="/extension/src/content/panel.js"></script>
+    <script src="/extension/src/content/effects.js"></script>
+    <script src="/extension/src/content/main.js"></script>
+    <script src="/dev/harness.js"></script>
+  </body>
+</html>
