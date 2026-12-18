@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ShortsABS 導入手順の図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=block" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EBE4D3;
+    --paper-hi: #F7F3EA;
+    --ink: #16181C;
+    --gray: #4A4C50;
+    --ai: #1D4169;
+    --ai-l: #6E92B3;
+    --shu: #C8102E;
+    --g-blue: #0B57D0;
+    --g-line: #C4C7C5;
+    --g-soft: #F0F4F9;
+    --g-text: #1F1F1F;
+    --g-sub: #444746;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 720px; overflow: hidden; position: relative;
+    background: var(--paper-hi);
+    font-family: 'Noto Sans JP', sans-serif; color: var(--ink);
+  }
+  /* 紙の地にうすい藍の帯 */
+  body::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+    background: var(--paper);
+    border-top: 6px solid var(--shu);
+  }
+
+  .head { position: absolute; left: 56px; top: 40px; right: 56px; display: flex; align-items: baseline; gap: 22px; z-index: 2; }
+  .step { font: 700 26px/1 'Oswald', sans-serif; color: var(--shu); letter-spacing: 0.06em; white-space: nowrap; }
+  .step b { font-size: 54px; margin-left: 4px; }
+  .title { font-weight: 900; font-size: 36px; line-height: 1.3; letter-spacing: 0.01em; }
+  .title code { font-family: 'SF Mono', Menlo, monospace; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 0 10px; font-size: 32px; }
+
+  .stage { position: absolute; left: 60px; right: 60px; top: 136px; bottom: 34px; z-index: 1; }
+
+  /* ---------- Chrome の窓（図解用に単純化） ---------- */
+  .win { position: absolute; inset: 0; border-radius: 14px; background: #fff; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(22,24,28,.18), 0 18px 40px -12px rgba(15,37,65,.35); font-family: 'Noto Sans JP', sans-serif; color: var(--g-text); }
+  .tabs { height: 42px; background: #DCE3EA; display: flex; align-items: flex-end; padding: 0 12px; gap: 8px; }
+  .dots { display: flex; gap: 8px; align-self: center; margin-right: 10px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: #FF5F57; display: block; }
+  .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .tab { height: 34px; width: 240px; background: #fff; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px; color: var(--g-sub); }
+  .tab .fav { width: 16px; height: 16px; border-radius: 4px; background: var(--g-line); flex: none; }
+  .bar { height: 50px; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid #E3E3E3; }
+  .ico { width: 22px; height: 22px; color: var(--g-sub); flex: none; }
+  .omni { flex: 1; height: 36px; border-radius: 18px; background: var(--g-soft); display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 17px; position: relative; }
+  .omni .url { font-family: 'SF Mono', Menlo, monospace; font-size: 17px; color: var(--g-text); }
+  .caret { width: 2px; height: 22px; background: var(--g-text); display: inline-block; margin-left: 1px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--ai-l); }
+  .content { position: absolute; top: 92px; left: 0; right: 0; bottom: 0; }
+
+  /* chrome://extensions */
+  .ext { position: absolute; inset: 0; background: #F8FAFD; }
+  .ext-top { height: 62px; display: flex; align-items: center; gap: 18px; padding: 0 24px; }
+  .ext-top .name { font-size: 21px; font-weight: 500; width: 220px; display: flex; align-items: center; gap: 16px; }
+  .ext-top .search { flex: 1; max-width: 520px; height: 42px; border-radius: 21px; background: #E9EEF6; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--g-sub); font-size: 15px; }
+  .dev { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 16px; position: relative; }
+  .sw { width: 44px; height: 26px; border-radius: 13px; border: 2px solid #747775; background: #E1E3E1; position: relative; }
+  .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #747775; }
+  .sw.on { background: var(--g-blue); border-color: var(--g-blue); }
+  .sw.on::after { left: 20px; top: 2px; width: 18px; height: 18px; background: #fff; }
+  .devbar { height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-top: 1px solid #E3E3E3; border-bottom: 1px solid #E3E3E3; background: #fff; }
+  .pill { height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid #747775; color: var(--g-blue); font-size: 15px; font-weight: 500; display: flex; align-items: center; position: relative; white-space: nowrap; background: #fff; }
+  .side { position: absolute; left: 0; top: 62px; bottom: 0; width: 250px; padding: 16px 12px; font-size: 15px; white-space: nowrap; }
+  .side div { height: 40px; border-radius: 20px; display: flex; align-items: center; padding: 0 20px; color: var(--g-sub); }
+  .side div.cur { background: #D3E3FD; color: #041E49; font-weight: 500; }
+  .grid { position: absolute; left: 260px; right: 24px; top: 86px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .dev-on .grid { top: 146px; }
+  .dev-on .side { top: 120px; }
+  .card { height: 150px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); padding: 18px 20px; position: relative; }
+  .card.ghost .l1 { width: 44%; height: 14px; border-radius: 7px; background: #E3E3E3; margin: 6px 0 12px 62px; }
+  .card.ghost .l2 { width: 70%; height: 10px; border-radius: 5px; background: #EDEDED; margin-left: 62px; }
+  .card.ghost .ic { position: absolute; left: 20px; top: 18px; width: 44px; height: 44px; border-radius: 10px; background: #E3E3E3; }
+  .card .foot { position: absolute; left: 20px; right: 20px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .card .foot .btn { height: 32px; padding: 0 16px; border-radius: 16px; border: 1px solid #747775; color: var(--g-blue); font-size: 14px; display: flex; align-items: center; }
+  .card .foot .sw { margin-left: auto; }
+  .card.ghost .foot .btn { color: #9AA0A6; border-color: #D0D0D0; }
+
+  /* 強調 */
+  .ring { position: absolute; border: 5px solid var(--shu); border-radius: 999px; box-shadow: 0 0 0 9px rgba(200,16,46,.16); pointer-events: none; z-index: 5; }
+  .ring.sq { border-radius: 14px; }
+  .call { position: absolute; z-index: 6; background: var(--shu); color: #fff; font-weight: 900; font-size: 22px; line-height: 1.35; padding: 12px 20px; border-radius: 12px; white-space: nowrap; box-shadow: 0 8px 18px -8px rgba(120,0,20,.6); }
+  .call small { display: block; font-weight: 500; font-size: 15px; opacity: .92; margin-top: 2px; }
+  .call.ink { background: var(--ink); box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); }
+  .arrow { position: absolute; z-index: 6; }
+  .key { color: var(--ink); display: inline-flex; align-items: center; justify-content: center; min-width: 92px; height: 56px; padding: 0 16px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font: 700 22px/1 'Oswald', sans-serif; letter-spacing: .04em; }
+
+  /* ファイル選択 */
+  .dim { position: absolute; inset: 0; background: rgba(20,24,30,.38); z-index: 3; }
+  .dlg { position: absolute; z-index: 4; left: 150px; right: 150px; top: 22px; bottom: 22px; background: #fff; border-radius: 14px; box-shadow: 0 24px 60px -10px rgba(0,0,0,.5); overflow: hidden; font-size: 16px; }
+  .dlg .dt { height: 48px; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 1px solid #E3E3E3; background: #F6F6F6; font-size: 15px; color: var(--g-sub); }
+  .dlg .dside { position: absolute; left: 0; top: 48px; bottom: 70px; width: 200px; background: #F3F3F5; padding: 14px 10px; color: var(--g-sub); font-size: 15px; }
+  .dlg .dside div { height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; }
+  .dlg .dside div.cur { background: #DCDCE0; color: var(--g-text); font-weight: 500; }
+  .dlg .list { position: absolute; left: 200px; right: 0; top: 48px; bottom: 70px; padding: 14px 16px; }
+  .row { height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-radius: 8px; font-size: 17px; }
+  .row.sel { background: var(--g-blue); color: #fff; font-weight: 500; }
+  .row .k { margin-left: auto; font-size: 14px; color: #8a8a8a; }
+  .row.sel .k { color: #dfe8ff; }
+  .folder { width: 26px; height: 20px; position: relative; flex: none; }
+  .folder::before { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 6px; border-radius: 2px 2px 0 0; background: #5DA9F0; }
+  .folder::after { content: ""; position: absolute; left: 0; top: 4px; right: 0; bottom: 0; border-radius: 3px; background: #7BBCF5; }
+  .row.sel .folder::before { background: #cfe3ff; } .row.sel .folder::after { background: #fff; }
+  .dlg .dbtns { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; border-top: 1px solid #E3E3E3; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 22px; }
+  .dbtn { height: 38px; padding: 0 22px; border-radius: 8px; border: 1px solid #C8C8C8; display: flex; align-items: center; font-size: 16px; background: #fff; position: relative; }
+  .dbtn.pri { background: var(--g-blue); color: #fff; border-color: var(--g-blue); font-weight: 700; }
+
+  /* ShortsABS のカード */
+  .card.me .ic { position: absolute; left: 20px; top: 18px; width: 48px; height: 48px; border-radius: 10px; }
+  .card.me .nm { margin-left: 64px; font-size: 18px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+  .card.me .nm span { font-size: 14px; font-weight: 400; color: var(--g-sub); }
+  .card.me .ds { margin: 6px 0 0 64px; font-size: 13px; color: var(--g-sub); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reload { width: 26px; height: 26px; color: var(--g-sub); }
+
+  /* 拡張機能メニュー */
+  .menu { position: absolute; z-index: 4; right: 54px; top: 46px; width: 330px; background: #fff; border-radius: 12px; box-shadow: 0 12px 30px -6px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.06); padding: 12px 0; font-size: 15px; }
+  .menu .mh { padding: 4px 18px 10px; font-weight: 700; font-size: 16px; }
+  .menu .mi { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 18px; position: relative; }
+  .menu .mi img { width: 24px; height: 24px; border-radius: 6px; }
+  .menu .mi .pin { margin-left: auto; width: 22px; height: 22px; color: var(--g-sub); }
+
+  /* 3コマ（ダウンロード） */
+  .flow { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
+  .panel { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgba(22,24,28,.14), 0 14px 30px -14px rgba(15,37,65,.35); position: relative; padding: 26px 22px 22px; display: flex; flex-direction: column; align-items: center; }
+  .panel .n { position: absolute; left: -14px; top: -16px; width: 46px; height: 46px; border-radius: 50%; background: var(--shu); color: #fff; font: 700 26px/46px 'Oswald', sans-serif; text-align: center; box-shadow: 0 6px 12px -6px rgba(120,0,20,.6); }
+  .panel .pt { font-weight: 900; font-size: 23px; text-align: center; line-height: 1.4; }
+  .panel .ps { font-size: 15px; color: var(--gray); text-align: center; line-height: 1.6; margin-top: 8px; }
+  .panel .art { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .between { display: flex; align-items: center; justify-content: center; }
+  .dlbtn { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 26px; border-radius: 14px; background: var(--shu); color: #fff; font-weight: 900; font-size: 22px; box-shadow: 0 6px 0 #8E0A20; }
+  .zip { width: 92px; height: 116px; position: relative; }
+  .zip .pg { position: absolute; inset: 0; border-radius: 8px; background: #fff; border: 3px solid var(--ink); }
+  .zip .pg::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 36px; width: 12px; margin-left: -6px; background: repeating-linear-gradient(var(--ink) 0 7px, transparent 7px 14px); }
+  .zip .lb { position: absolute; left: -16px; right: -16px; bottom: -34px; text-align: center; font-size: 15px; font-weight: 700; }
+  .bigfolder { width: 140px; height: 104px; position: relative; }
+  .bigfolder::before { content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 22px; border-radius: 8px 8px 0 0; background: #5DA9F0; }
+  .bigfolder::after { content: ""; position: absolute; left: 0; top: 14px; right: 0; bottom: 0; border-radius: 10px; background: #7BBCF5; }
+  .bigfolder .lb { position: absolute; left: -30px; right: -30px; bottom: -34px; text-align: center; font-size: 16px; font-weight: 700; z-index: 2; }
+  .tag { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 8px; background: var(--paper); font-size: 14px; font-weight: 700; color: var(--ink); }
+  .warn { color: var(--shu); font-weight: 900; }
+
+  /* Shorts 画面 */
+  .shot { position: absolute; inset: 0; background: url(shorts-panel.png) center 56% / cover no-repeat; }
+</style>
+</head>
+<body>
+<div class="head"><div class="step">STEP<b id="num"></b></div><div class="title" id="title"></div></div>
+<div class="stage" id="stage"></div>
+
+<script>
+const IC = {
+  back: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" fill="currentColor"/></svg>',
+  fwd: '<svg class="ico" viewBox="0 0 24 24" style="opacity:.4"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z" fill="currentColor"/></svg>',
+  reload: '<svg class="ico" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z" fill="currentColor"/></svg>',
+  puzzle: '<svg class="ico" viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z" fill="currentColor"/></svg>',
+  kebab: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>',
+  menu: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" fill="currentColor"/></svg>',
+  search: '<svg class="ico" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" fill="currentColor"/></svg>',
+  pin: '<svg class="pin" viewBox="0 0 24 24"><path d="M16 9V4h1V2H7v2h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" fill="currentColor"/></svg>',
+  rel: '<svg class="reload" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z" fill="currentColor"/></svg>',
+  dl: '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-3 6-6-1.4-1.4-3.6 3.6V3h-2v10.2L7.4 9.6 6 11z" fill="#fff"/></svg>',
+};
+const arrowR = (w = 56) => `<svg width="${w}" height="40" viewBox="0 0 56 40"><path d="M4 20h40" stroke="#C8102E" stroke-width="7" stroke-linecap="round"/><path d="M34 8l14 12-14 12" fill="none" stroke="#C8102E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function win({ tab, url, caret = false, content = '', omniExtra = '' }) {
+  return `<div class="win">
+    <div class="tabs"><div class="dots"><i></i><i></i><i></i></div><div class="tab"><span class="fav"></span>${tab}</div></div>
+    <div class="bar">${IC.back}${IC.fwd}${IC.reload}
+      <div class="omni">${url ? `<span class="url">${url}</span>` : '<span style="color:#80868B">Google で検索するか、URL を入力してください</span>'}${caret ? '<i class="caret"></i>' : ''}${omniExtra}</div>
+      <span id="puz">${IC.puzzle}</span><span class="avatar"></span>${IC.kebab}</div>
+    <div class="content">${content}</div></div>`;
+}
+function extPage({ devOn = false, cards = '' } = {}) {
+  return `<div class="ext ${devOn ? 'dev-on' : ''}">
+    <div class="ext-top"><div class="name">${IC.menu}拡張機能</div><div class="search">${IC.search}拡張機能を検索</div>
+      <div class="dev" id="dev">デベロッパー モード <span class="sw ${devOn ? 'on' : ''}" id="sw"></span></div></div>
+    ${devOn ? `<div class="devbar"><span class="pill" id="load">パッケージ化されていない拡張機能を読み込む</span><span class="pill">拡張機能をパッケージ化</span><span class="pill">更新</span></div>` : ''}
+    <div class="side"><div class="cur">マイ拡張機能</div><div>キーボード ショートカット</div></div>
+    <div class="grid">${cards || ghost() + ghost()}</div></div>`;
+}
+const ghost = () => `<div class="card ghost"><span class="ic"></span><div class="l1"></div><div class="l2"></div><div class="foot"><span class="btn">詳細</span><span class="btn">削除</span><span class="sw on" style="opacity:.35"></span></div></div>`;
+const meCard = () => `<div class="card me" id="me"><img class="ic" src="../../extension/icons/icon128.png"><div class="nm">ShortsABS <span>1.0.0</span></div>
+  <div class="ds">Shorts のブレーキ。5時間で50本・24時間で150本を超えると、演出とともに Shorts を封鎖します。</div>
+  <div class="foot"><span class="btn">詳細</span><span class="btn">削除</span>${IC.rel}<span class="sw on"></span></div></div>`;
+
+// 要素のまわりに赤い輪をつける
+function ring(sel, { pad = 8, sq = false } = {}) {
+  const el = document.querySelector(sel), st = document.getElementById('stage').getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'ring' + (sq ? ' sq' : '');
+  Object.assign(d.style, { left: r.left - st.left - pad + 'px', top: r.top - st.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+  document.getElementById('stage').appendChild(d);
+}
+function call(html, pos, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'call ' + cls; d.innerHTML = html; Object.assign(d.style, pos);
+  document.getElementById('stage').appendChild(d);
+}
+
+const S = {
+  1: {
+    title: 'ShortsABS をダウンロードして、展開する',
+    html: `<div class="flow">
+      <div class="panel"><span class="n">1</span><div class="art"><div class="dlbtn">${IC.dl}ShortsABS.zip</div></div>
+        <div class="pt">ダウンロードの<br>リンクを押す</div><div class="ps">「ダウンロード」フォルダに<br>ShortsABS.zip が入る</div></div>
+      <div class="between">${arrowR()}</div>
+      <div class="panel"><span class="n">2</span><div class="art"><div class="zip"><div class="pg"></div><div class="lb">ShortsABS.zip</div></div></div>
+        <div class="pt">zip を展開する</div><div class="ps"><b>Mac</b>：ダブルクリック<br><b>Windows</b>：右クリック →「すべて展開」</div></div>
+      <div class="between">${arrowR()}</div>
+      <div class="panel"><span class="n">3</span><div class="art"><div class="bigfolder"><div class="lb">ShortsABS</div></div></div>
+        <div class="pt">できたフォルダを<br>「書類」に移す</div><div class="ps">Windows は「ドキュメント」<br><span class="warn">このあと消したり動かしたりしない</span></div></div>
+    </div>`,
+  },
+  2: {
+    title: 'アドレスバーに <code>chrome://extensions</code> と入れる',
+    html: win({ tab: '新しいタブ', url: 'chrome://extensions', caret: true }),
+    after() {
+      ring('.omni', { pad: 7 });
+      call(`<span class="key">Enter</span>`, { right: '40px', top: '120px', background: 'none', boxShadow: 'none', padding: 0 });
+      call('打ち終わったら Enter<small>コピーして貼り付けても OK</small>', { right: '170px', top: '118px' }, 'ink');
+    },
+  },
+  3: {
+    title: '右上の「デベロッパー モード」をオンにする',
+    html: win({ tab: '拡張機能', url: 'chrome://extensions', content: extPage({ devOn: false }) }),
+    after() {
+      ring('#dev', { pad: 10 });
+      call('ここのスイッチを押して<br>青色（オン）にする', { right: '18px', top: '170px' });
+    },
+  },
+  4: {
+    title: '「パッケージ化されていない拡張機能を読み込む」を押す',
+    html: win({ tab: '拡張機能', url: 'chrome://extensions', content: extPage({ devOn: true }) }),
+    after() {
+      ring('#load', { pad: 8 });
+      call('左はしのボタン<small>デベロッパー モードをオンにすると出てくる</small>', { left: '412px', top: '142px' });
+    },
+  },
+  5: {
+    title: '「ShortsABS」フォルダを選んで「選択」',
+    html: win({ tab: '拡張機能', url: 'chrome://extensions', content: extPage({ devOn: true }) + `<div class="dim"></div>
+      <div class="dlg"><div class="dt">書類</div>
+        <div class="dside"><div>デスクトップ</div><div class="cur">書類</div><div>ダウンロード</div></div>
+        <div class="list">
+          <div class="row"><span class="folder"></span>学校のプリント<span class="k">フォルダ</span></div>
+          <div class="row sel" id="row"><span class="folder"></span>ShortsABS<span class="k">フォルダ</span></div>
+          <div class="row"><span class="folder"></span>写真<span class="k">フォルダ</span></div>
+        </div>
+        <div class="dbtns"><span class="dbtn">キャンセル</span><span class="dbtn pri" id="ok">選択</span></div></div>` }),
+    after() {
+      ring('#row', { pad: 6, sq: true });
+      ring('#ok', { pad: 8, sq: true });
+      call('① ShortsABS を1回クリック', { left: '470px', top: '300px' });
+      call('② 「選択」を押す<small>Windows は「フォルダーの選択」</small>', { right: '200px', top: '384px' });
+    },
+  },
+  6: {
+    title: 'ShortsABS が出たら、読み込み成功！',
+    html: win({ tab: '拡張機能', url: 'chrome://extensions', content: extPage({ devOn: true, cards: meCard() + ghost() }) }),
+    after() {
+      ring('#me', { pad: 8, sq: true });
+      call('これが出たら OK<small>右下のスイッチが青なら動いている</small>', { left: '252px', top: '414px' });
+    },
+  },
+  7: {
+    title: 'パズルのマークから、ピンで固定しておく',
+    html: win({ tab: '拡張機能', url: 'chrome://extensions', content: extPage({ devOn: true, cards: meCard() + ghost() }) + `
+      <div class="menu"><div class="mh">拡張機能</div>
+        <div class="mi" id="mi"><img src="../../extension/icons/icon128.png">ShortsABS${IC.pin}</div>
+        <div class="mi" style="color:#9AA0A6"><span style="width:24px;height:24px;border-radius:6px;background:#E3E3E3"></span>ほかの拡張機能</div></div>` }),
+    after() {
+      ring('#puz', { pad: 6 });
+      ring('#mi .pin', { pad: 6 });
+      call('① パズルのマーク', { right: '120px', top: '-6px', padding: '8px 16px', fontSize: '19px' });
+      call('② ピンを押す<small>右上に ShortsABS のアイコンが出て、<br>残りの本数がいつでも見える</small>', { right: '16px', top: '330px' }, 'ink');
+    },
+  },
+  8: {
+    title: 'YouTube のショートを開くと、右にパネルが出る',
+    html: win({ tab: 'YouTube', url: 'youtube.com/shorts', content: '<div class="shot"></div>' }),
+    after() {
+      const st = document.getElementById('stage');
+      call('残りの本数<small>減るほど、まわりが赤くなる</small>', { left: '560px', top: '290px' });
+      call('5時間で50本 / 24時間で150本をこえると封鎖<small>※画面はイメージです</small>', { left: '24px', top: '440px' }, 'ink');
+    },
+  },
+};
+
+const n = Number(new URLSearchParams(location.search).get('s') || 1);
+document.getElementById('num').textContent = n;
+document.getElementById('title').innerHTML = S[n].title;
+document.getElementById('stage').innerHTML = S[n].html;
+document.fonts.ready.then(() => requestAnimationFrame(() => { S[n].after?.(); window.__ready = true; }));
+</script>
+</body>
+</html>
