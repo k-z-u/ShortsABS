@@ -45,7 +45,7 @@ gh repo clone k-z-u/ShortsABS
 gh release download -R k-z-u/ShortsABS -p "ShortsABS-*.zip"
 ```
 
-どちらも、中の `extension/` フォルダを上の手順で読み込む。
+clone なら `ShortsABS/extension/`、zip なら展開してできた `ShortsABS/` フォルダを上の手順で読み込む。
 
 ## 仕様
 
